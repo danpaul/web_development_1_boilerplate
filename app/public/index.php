@@ -16,13 +16,8 @@ use function FastRoute\simpleDispatcher;
  * Define the routes for the application.
  */
 $dispatcher = simpleDispatcher(function (RouteCollector $r) {
-    $r->addRoute('GET', '/articles', ['App\Controllers\ArticleController', 'index']);
-    $r->addRoute('GET', '/articles/create', ['App\Controllers\ArticleController', 'create']);
-    $r->addRoute('GET', '/articles/{id}', ['App\Controllers\ArticleController', 'show']);
-    $r->addRoute('GET', '/articles/{id}/edit', ['App\Controllers\ArticleController', 'edit']);
-    $r->addRoute('POST', '/articles/create', ['App\Controllers\ArticleController', 'store']);
-    $r->addRoute('POST', '/articles/{id}/edit', ['App\Controllers\ArticleController', 'update']);
-    $r->addRoute('POST', '/articles/{id}/delete', ['App\Controllers\ArticleController', 'destroy']);
+    $r->addRoute('GET', '/', ['App\Controllers\HotSauceController', 'index']);
+    $r->addRoute('GET', '/hot-sauces/{id:\d+}', ['App\Controllers\HotSauceController', 'show']);
 });
 
 /**

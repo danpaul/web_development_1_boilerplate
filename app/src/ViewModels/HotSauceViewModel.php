@@ -2,13 +2,13 @@
 
 namespace App\ViewModels;
 
-use App\Models\Article;
+use App\Models\HotSauce;
 
-class ArticleViewModel
+class HotSauceViewModel
 {
     public function __construct(
         public string $title,
-        public Article $article,
+        public HotSauce $hotSauce,
     ) {
     }
 }

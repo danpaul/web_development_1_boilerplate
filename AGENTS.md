@@ -14,13 +14,14 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 - `app/db/seeds/`: Phinx seeders
 - `app/db/seeds/ArticlesSeeder.php`: truncates `articles` and inserts 20 sample articles
 - `app/vendor/`: generated and gitignored. The php container runs `composer install` on start if it is missing.
-- `app/public/index.php`: front controller and route definitions
-- `app/src/Controllers/`: `ArticleController`
-- `app/src/Models/`: `Article`
-- `app/src/Services/`: `IArticleService`, `ArticleService`
-- `app/src/Repositories/`: `IArticleRepository`, `ArticleRepository`
-- `app/src/ViewModels/`: `ArticlesViewModel`, `ArticleViewModel`
-- `app/src/Views/`: views per area (`articles/`) and shared `partials/`
+- `app/public/index.php`: front controller and route definitions (`GET /` → `HotSauceController::index`, `GET /hot-sauces/{id:\d+}` → `show`)
+- `app/src/Controllers/`: `HotSauceController`
+- `app/src/Models/`: `HotSauce`
+- `app/src/Services/`: `IHotSauceService`, `HotSauceService`
+- `app/src/Repositories/`: `IHotSauceRepository`, `HotSauceRepository`
+- `app/src/ViewModels/`: `HotSaucesViewModel` (with a `HeroViewModel`), `HotSauceViewModel`
+- `app/src/Views/`: views per area (`hot-sauces/`) and shared `partials/` (`header.php`, `footer.php`, `hero.php`, `hot-sauce-card.php`)
+- `app/src/Data/hot-sauces.json`: the demo's hardcoded sauce data, read by `HotSauceRepository`. Demo only: student projects use the database.
 - `specs/`: specs (`specs/<id>/spec.md`)
 - `.agents/skills/`, `.claude/skills/`: spec workflow skills
 - `skills-lock.json`: where each skill comes from
@@ -42,10 +43,10 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 
 ```php
 // app/public/index.php
-$r->addRoute('GET', '/articles', ['App\Controllers\ArticleController', 'index']);
+$r->addRoute('GET', '/', ['App\Controllers\HotSauceController', 'index']);
 ```
 
-- Route variables (e.g. `/{id}`) arrive in the controller method's `$vars` array.
+- Route variables (e.g. `/hot-sauces/{id:\d+}`) arrive in the controller method's `$vars` array.
 
 ## Commands
 
@@ -92,7 +93,8 @@ docker compose run --rm php vendor/bin/phinx seed:run -s ArticlesSeeder
 
 - Models live in `app/src/Models/` under the `App\Models` namespace.
 - Property names and types match the table's columns exactly, as defined by the migration (snake_case kept, e.g. `created_at`); no extra or missing properties. Auto-filled columns (`id`, `created_at`) are nullable with a `null` default.
-- Models are data only (no database access or other behaviour) and can be loaded with `PDO::FETCH_CLASS` (`$stmt->fetchAll(PDO::FETCH_CLASS, Article::class)`); no constructor arguments.
+- Models are data only (no database access or other behaviour) and can be loaded with `PDO::FETCH_CLASS` (`$stmt->fetchAll(PDO::FETCH_CLASS, Model::class)`); no constructor arguments.
+- `HotSauce` is demo-only: its properties match the keys in `hot-sauces.json`, not a table.
 
 ## Views
 
@@ -100,7 +102,8 @@ docker compose run --rm php vendor/bin/phinx seed:run -s ArticlesSeeder
 - Views live in `app/src/Views/<area>/`, partials in `app/src/Views/partials/`.
 - Views and partials type their variables with `/** @var ... */` DocBlocks.
 - Controllers render by assigning `$model` and `require`-ing the view (`require __DIR__ . '/../Views/<area>/<view>.php'`); no render helper or base controller.
-- Escape all output with `htmlspecialchars`; no CSS.
+- Escape all output with `htmlspecialchars`.
+- Style with Bootstrap from the jsDelivr CDN only (pinned version); no custom CSS files, `<style>` blocks or `style` attributes.
 
 ## Spec workflow
 
