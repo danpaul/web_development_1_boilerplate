@@ -24,7 +24,7 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 - `app/src/Views/`: views per area (`hot-sauces/`) and shared `partials/` (`header.php`, `footer.php`, `hero.php`, `hot-sauce-card.php`)
 - `app/src/Data/hot-sauces.json`: the demo's hardcoded sauce data, read by `HotSauceRepository`. Demo only: student projects use the database.
 - `specs/`: specs (`specs/<id>/spec.md`)
-- `.agents/skills/`, `.claude/skills/`: spec workflow skills
+- `.agents/skills/`, `.claude/skills/`: spec workflow skills and `web-compliance-audit` (user-invoked WCAG 2.2 AA / GDPR page audit: `/web-compliance-audit <html-path> [css-paths]`; not in `skills-lock.json`)
 - `skills-lock.json`: where each skill comes from
 
 ## Dependencies
