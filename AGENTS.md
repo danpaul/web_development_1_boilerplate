@@ -15,6 +15,7 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 - `app/db/seeds/ArticlesSeeder.php`: truncates `articles` and inserts 20 sample articles
 - `app/vendor/`: generated and gitignored. The php container runs `composer install` on start if it is missing.
 - `app/public/index.php`: front controller and route definitions (`GET /` → `HotSauceController::index`, `GET /hot-sauces/{id:\d+}` → `show`)
+- `app/public/gdpr-wcag/`: standalone static exercise outside the routing (`/gdpr-wcag/exercise.html` has 10 deliberate GDPR/WCAG problems and is the one deliberate exception to the Bootstrap-only styling rule; `solution.html` is the corrected page with each fix labelled)
 - `app/src/Controllers/`: `HotSauceController`
 - `app/src/Models/`: `HotSauce`
 - `app/src/Services/`: `IHotSauceService`, `HotSauceService`
