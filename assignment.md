@@ -1,9 +1,22 @@
 # Bootstrap exercise: Polderpit Hot Sauce Co.
 
-The Polderpit Hot Sauce Co. demo site has lost its styling: four view files no longer contain any Bootstrap classes. Your team of four restores the look of the site, with each team member taking care of one part in their own file. Bootstrap 5.3 is already loaded through the shared header and footer, so you only need to add the right classes to the HTML. The navbar and footer are already styled and stay as they are. For each part, the screenshot below shows the target: make your part look as close to it as you can.
+After last week's landing page, Polderpit sold out at the Dutch Hot Sauce Convention. With the profits they hired a developer team to build a real site: an overview of all sauces and a detail page for each one. The developers finished the backend, but the founders discovered AI coding tools and kept pushing generated "improvements" straight to `main`. The last one, "✨ AI cleaned up HTML", stripped every Bootstrap class from four view files. The developers quit.
+
+The backend still works, but the site has lost its styling. Your team of four restores the look of the site, with each team member taking care of one part in their own file. Bootstrap 5.3 is already loaded through the shared header and footer, so you only need to add the right classes to the HTML. The navbar and footer are already styled and stay as they are. For each part, the screenshot below shows the target: make your part look as close to it as you can.
+
+## Getting started
+
+1. In the boilerplate repo ([github.com/danpaul/web_development_1_boilerplate](https://github.com/danpaul/web_development_1_boilerplate)), run `git fetch` and switch to the `bootstrap_hot_sauce_exercise` branch.
+2. Run `docker compose up`.
+3. Open `http://localhost/` (landing page) and `http://localhost/hot-sauces/1` (detail page).
+
+## No AI this time
+
+An AI tool could add these classes in seconds, and that is how Polderpit ended up here. Don't use AI for this exercise. Use it as a chance to get to know the Bootstrap docs: each part below links the pages you need, and DevTools shows you what each class does. Knowing the docs is what lets you judge, and fix, what a tool produces later.
 
 ## General rules
 
+- No AI tools. Find the classes in the linked Bootstrap docs.
 - Style only with Bootstrap classes. No custom CSS files, `<style>` blocks or `style` attributes.
 - Keep all `htmlspecialchars` escaping.
 - Don't change PHP logic (variables, loops, `require`s).

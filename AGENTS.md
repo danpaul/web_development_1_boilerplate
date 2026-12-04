@@ -103,7 +103,7 @@ docker compose run --rm php vendor/bin/phinx seed:run -s ArticlesSeeder
 - Views and partials type their variables with `/** @var ... */` DocBlocks.
 - Controllers render by assigning `$model` and `require`-ing the view (`require __DIR__ . '/../Views/<area>/<view>.php'`); no render helper or base controller.
 - Escape all output with `htmlspecialchars`.
-- Style with Bootstrap from the jsDelivr CDN only (pinned version); no custom CSS files, `<style>` blocks or `style` attributes.
+- Style with Bootstrap only, served locally from `app/public/assets/bootstrap/` (5.3.9; CSS and JS bundle, linked in `header.php` / `footer.php`); no custom CSS files, `<style>` blocks or `style` attributes.
 
 ## Spec workflow
 
