@@ -1,5 +1,5 @@
 <?php
-/** @var \App\ViewModels\HotSaucesViewModel|\App\ViewModels\HotSauceViewModel $model */
+/** @var \App\ViewModels\HomeViewModel $model */
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,6 +12,6 @@
 <body class="d-flex flex-column min-vh-100">
 <nav class="navbar bg-dark" data-bs-theme="dark">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/">Polderpit Hot Sauce Co.</a>
+        <a class="navbar-brand fw-bold" href="/">Mad Libs</a>
     </div>
 </nav>

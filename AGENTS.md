@@ -14,14 +14,13 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 - `app/db/seeds/`: Phinx seeders
 - `app/db/seeds/ArticlesSeeder.php`: truncates `articles` and inserts 20 sample articles
 - `app/vendor/`: generated and gitignored. The php container runs `composer install` on start if it is missing.
-- `app/public/index.php`: front controller and route definitions (`GET /` → `HotSauceController::index`, `GET /hot-sauces/{id:\d+}` → `show`)
-- `app/src/Controllers/`: `HotSauceController`
-- `app/src/Models/`: `HotSauce`
-- `app/src/Services/`: `IHotSauceService`, `HotSauceService`
-- `app/src/Repositories/`: `IHotSauceRepository`, `HotSauceRepository`
-- `app/src/ViewModels/`: `HotSaucesViewModel` (with a `HeroViewModel`), `HotSauceViewModel`
-- `app/src/Views/`: views per area (`hot-sauces/`) and shared `partials/` (`header.php`, `footer.php`, `hero.php`, `hot-sauce-card.php`)
-- `app/src/Data/hot-sauces.json`: the demo's hardcoded sauce data, read by `HotSauceRepository`. Demo only: student projects use the database.
+- `app/public/index.php`: front controller and route definitions (`GET /` → `HomeController::index`, `POST /api/mad-libs` → `MadLibController::create`)
+- `app/public/assets/js/`: ES modules for the front-end demo (`main.js` entry, `mad-libs.js` generator)
+- `app/src/Controllers/`: `HomeController`, `MadLibController`
+- `app/src/Services/`: `IMadLibService`, `MadLibService` (stub)
+- `app/src/ViewModels/`: `HomeViewModel`
+- `app/src/Views/`: views per area (`home/`) and shared `partials/` (`header.php`, `footer.php`)
+- `app/src/Framework/Repository.php`: generic PDO base repository for student projects
 - `specs/`: specs (`specs/<id>/spec.md`)
 - `.agents/skills/`, `.claude/skills/`: spec workflow skills
 - `skills-lock.json`: where each skill comes from
@@ -43,10 +42,11 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 
 ```php
 // app/public/index.php
-$r->addRoute('GET', '/', ['App\Controllers\HotSauceController', 'index']);
+$r->addRoute('GET', '/', ['App\Controllers\HomeController', 'index']);
 ```
 
-- Route variables (e.g. `/hot-sauces/{id:\d+}`) arrive in the controller method's `$vars` array.
+- Route variables (e.g. `/items/{id:\d+}`) arrive in the controller method's `$vars` array.
+- API routes live under `/api/`, set `Content-Type: application/json` and `echo json_encode(...)`.
 
 ## Commands
 
@@ -94,7 +94,6 @@ docker compose run --rm php vendor/bin/phinx seed:run -s ArticlesSeeder
 - Models live in `app/src/Models/` under the `App\Models` namespace.
 - Property names and types match the table's columns exactly, as defined by the migration (snake_case kept, e.g. `created_at`); no extra or missing properties. Auto-filled columns (`id`, `created_at`) are nullable with a `null` default.
 - Models are data only (no database access or other behaviour) and can be loaded with `PDO::FETCH_CLASS` (`$stmt->fetchAll(PDO::FETCH_CLASS, Model::class)`); no constructor arguments.
-- `HotSauce` is demo-only: its properties match the keys in `hot-sauces.json`, not a table.
 
 ## Views
 
@@ -104,6 +103,15 @@ docker compose run --rm php vendor/bin/phinx seed:run -s ArticlesSeeder
 - Controllers render by assigning `$model` and `require`-ing the view (`require __DIR__ . '/../Views/<area>/<view>.php'`); no render helper or base controller.
 - Escape all output with `htmlspecialchars`.
 - Style with Bootstrap from the jsDelivr CDN only (pinned version); no custom CSS files, `<style>` blocks or `style` attributes.
+
+## Front-end JavaScript
+
+- Files live in `app/public/assets/js/`.
+- ES modules; the entry is loaded with `<script type="module" src="/assets/js/main.js">`.
+- Relative imports include the `.js` extension (`import { createMadLib } from "./mad-libs.js"`).
+- No build step, npm or bundler.
+- Attach events with `addEventListener` (no inline handlers).
+- Show user input with `textContent`, never `innerHTML`.
 
 ## Spec workflow
 

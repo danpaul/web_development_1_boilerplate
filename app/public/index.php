@@ -16,8 +16,8 @@ use function FastRoute\simpleDispatcher;
  * Define the routes for the application.
  */
 $dispatcher = simpleDispatcher(function (RouteCollector $r) {
-    $r->addRoute('GET', '/', ['App\Controllers\HotSauceController', 'index']);
-    $r->addRoute('GET', '/hot-sauces/{id:\d+}', ['App\Controllers\HotSauceController', 'show']);
+    $r->addRoute('GET', '/', ['App\Controllers\HomeController', 'index']);
+    $r->addRoute('POST', '/api/mad-libs', ['App\Controllers\MadLibController', 'create']);
 });
 
 /**
