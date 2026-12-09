@@ -15,7 +15,7 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 - `app/db/seeds/ArticlesSeeder.php`: truncates `articles` and inserts 20 sample articles
 - `app/vendor/`: generated and gitignored. The php container runs `composer install` on start if it is missing.
 - `app/public/index.php`: front controller and route definitions (`GET /` → `HomeController::index`, `POST /api/mad-libs` → `MadLibController::create`)
-- `app/public/assets/js/`: ES modules for the front-end demo (`main.js` entry, handles the form submit; `mad-libs.js` API client, `createMadLib` → `POST /api/mad-libs`)
+- `app/public/assets/js/`: ES modules for the front-end demo (`main.js` entry, handles the form submit; `mad-libs-api.js` API client, `createMadLib` → `POST /api/mad-libs`; `mad-libs.js` original client-side version, unused, same export)
 - `app/src/Controllers/`: `HomeController`, `MadLibController`
 - `app/src/Services/`: `IMadLibService`, `MadLibService` (picks one of three train-ride stories at random)
 - `app/src/ViewModels/`: `HomeViewModel`

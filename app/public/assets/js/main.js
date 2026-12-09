@@ -1,4 +1,4 @@
-import { createMadLib } from "./mad-libs.js";
+import { createMadLib } from "./mad-libs-api.js";
 
 const nounInput = document.getElementById("nounInput");
 const pluralNounInput = document.getElementById("pluralNounInput");
