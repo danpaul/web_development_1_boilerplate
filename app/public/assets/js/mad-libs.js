@@ -1,4 +1,4 @@
-// Fills the train-ride story with the given words and returns the text.
+// Sends the words to the API and returns the story it builds.
 export async function createMadLib({
   noun,
   pluralNoun,
@@ -9,13 +9,32 @@ export async function createMadLib({
   number,
   emotion,
 }) {
-  return (
-    `This morning I took the train from Amsterdam Centraal to Haarlem. ` +
-    `Of course NS announced a delay because of a ${noun} on the tracks. ` +
-    `While we waited, a conductor walked through the carriage handing out free ${pluralNoun}. ` +
-    `The carriage was so ${adjective} that half the passengers started to ${verb}. ` +
-    `Next to me, a ${animal} was calmly eating a ${food} as if this happened every day. ` +
-    `After ${number} minutes we finally left, and everyone cheered. ` +
-    `I still made it to Inholland before my first class, feeling very ${emotion}. Almost.`
-  );
+  let response;
+  let data;
+  try {
+    response = await fetch("/api/mad-libs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        noun,
+        pluralNoun,
+        adjective,
+        verb,
+        animal,
+        food,
+        number,
+        emotion,
+      }),
+    });
+    data = await response.json();
+  } catch {
+    // Server unreachable, or the response is not JSON (e.g. the plain-text 405/500).
+    throw new Error("Something went wrong");
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || "Something went wrong");
+  }
+
+  return data.story;
 }

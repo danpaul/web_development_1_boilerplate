@@ -8,12 +8,14 @@ const animalInput = document.getElementById("animalInput");
 const foodInput = document.getElementById("foodInput");
 const numberInput = document.getElementById("numberInput");
 const emotionInput = document.getElementById("emotionInput");
-const generateButton = document.getElementById("generateButton");
+const madLibForm = document.getElementById("madLibForm");
 const result = document.getElementById("result");
 
 const readWord = (input) => input.value.trim();
 
-generateButton.addEventListener("click", async () => {
+madLibForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
   const noun = readWord(nounInput);
   const pluralNoun = readWord(pluralNounInput);
   const adjective = readWord(adjectiveInput);
@@ -38,15 +40,21 @@ generateButton.addEventListener("click", async () => {
     return;
   }
 
-  result.className = "alert alert-success";
-  result.textContent = await createMadLib({
-    noun,
-    pluralNoun,
-    adjective,
-    verb,
-    animal,
-    food,
-    number,
-    emotion,
-  });
+  try {
+    const story = await createMadLib({
+      noun,
+      pluralNoun,
+      adjective,
+      verb,
+      animal,
+      food,
+      number,
+      emotion,
+    });
+    result.className = "alert alert-success";
+    result.textContent = story;
+  } catch (error) {
+    result.className = "alert alert-danger";
+    result.textContent = error.message;
+  }
 });

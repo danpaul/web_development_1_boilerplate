@@ -15,9 +15,9 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 - `app/db/seeds/ArticlesSeeder.php`: truncates `articles` and inserts 20 sample articles
 - `app/vendor/`: generated and gitignored. The php container runs `composer install` on start if it is missing.
 - `app/public/index.php`: front controller and route definitions (`GET /` → `HomeController::index`, `POST /api/mad-libs` → `MadLibController::create`)
-- `app/public/assets/js/`: ES modules for the front-end demo (`main.js` entry, `mad-libs.js` generator)
+- `app/public/assets/js/`: ES modules for the front-end demo (`main.js` entry, handles the form submit; `mad-libs.js` API client, `createMadLib` → `POST /api/mad-libs`)
 - `app/src/Controllers/`: `HomeController`, `MadLibController`
-- `app/src/Services/`: `IMadLibService`, `MadLibService` (stub)
+- `app/src/Services/`: `IMadLibService`, `MadLibService` (picks one of three train-ride stories at random)
 - `app/src/ViewModels/`: `HomeViewModel`
 - `app/src/Views/`: views per area (`home/`) and shared `partials/` (`header.php`, `footer.php`)
 - `app/src/Framework/Repository.php`: generic PDO base repository for student projects
@@ -47,6 +47,7 @@ $r->addRoute('GET', '/', ['App\Controllers\HomeController', 'index']);
 
 - Route variables (e.g. `/items/{id:\d+}`) arrive in the controller method's `$vars` array.
 - API routes live under `/api/`, set `Content-Type: application/json` and `echo json_encode(...)`.
+- `POST /api/mad-libs`: JSON body `{"noun", "pluralNoun", "adjective", "verb", "animal", "food", "number", "emotion"}` (all non-empty strings), read with `json_decode(file_get_contents('php://input'), true)`. `200` `{"story": "..."}`; invalid JSON → `400` `{"error": "Invalid JSON"}`; missing, empty or non-string word → `400` `{"error": "Please fill in all words"}`. The controller validates; the service only builds the story.
 
 ## Commands
 

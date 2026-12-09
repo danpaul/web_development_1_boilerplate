@@ -7,6 +7,8 @@ use App\Services\MadLibService;
 
 class MadLibController
 {
+    private const WORD_KEYS = ['noun', 'pluralNoun', 'adjective', 'verb', 'animal', 'food', 'number', 'emotion'];
+
     private IMadLibService $madLibService;
 
     public function __construct()
@@ -16,11 +18,27 @@ class MadLibController
 
     public function create($vars = [])
     {
-        // Stub: the result is not used yet. Later the words will come from the request body.
-        $this->madLibService->create();
-
-        http_response_code(501);
         header('Content-Type: application/json');
-        echo json_encode(['message' => 'Not implemented yet']);
+
+        $data = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($data)) {
+            http_response_code(400);
+            echo json_encode(['error' => 'Invalid JSON']);
+            return;
+        }
+
+        $words = [];
+        foreach (self::WORD_KEYS as $key) {
+            $value = $data[$key] ?? null;
+            if (!is_string($value) || trim($value) === '') {
+                http_response_code(400);
+                echo json_encode(['error' => 'Please fill in all words']);
+                return;
+            }
+            $words[$key] = trim($value);
+        }
+
+        http_response_code(200);
+        echo json_encode(['story' => $this->madLibService->create($words)]);
     }
 }

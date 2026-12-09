@@ -4,5 +4,8 @@ namespace App\Services;
 
 interface IMadLibService
 {
-    public function create(): string;
+    /**
+     * @param array<string, string> $words keys: noun, pluralNoun, adjective, verb, animal, food, number, emotion
+     */
+    public function create(array $words): string;
 }
