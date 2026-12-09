@@ -1,24 +1,34 @@
 import { createMadLib } from "./mad-libs.js";
 
-const nounInput = document.getElementById("nounInput");
-const adjectiveInput = document.getElementById("adjectiveInput");
-const verbInput = document.getElementById("verbInput");
+// Word name → id of the input it comes from.
+const fields = {
+  noun: "nounInput",
+  pluralNoun: "pluralNounInput",
+  adjective: "adjectiveInput",
+  verb: "verbInput",
+  animal: "animalInput",
+  food: "foodInput",
+  number: "numberInput",
+  emotion: "emotionInput",
+};
+
 const generateButton = document.getElementById("generateButton");
 const result = document.getElementById("result");
 
-const readWord = (input) => input.value.trim();
+const readWord = (id) => document.getElementById(id).value.trim();
 
-generateButton.addEventListener("click", () => {
-  const noun = readWord(nounInput);
-  const adjective = readWord(adjectiveInput);
-  const verb = readWord(verbInput);
+generateButton.addEventListener("click", async () => {
+  const words = {};
+  for (const [name, id] of Object.entries(fields)) {
+    words[name] = readWord(id);
+  }
 
-  if (!noun || !adjective || !verb) {
+  if (Object.values(words).some((word) => !word)) {
     result.className = "alert alert-warning";
     result.textContent = "Please fill in all words";
     return;
   }
 
   result.className = "alert alert-success";
-  result.textContent = createMadLib({ noun, adjective, verb });
+  result.textContent = await createMadLib(words);
 });
