@@ -1,34 +1,52 @@
 import { createMadLib } from "./mad-libs.js";
 
-// Word name → id of the input it comes from.
-const fields = {
-  noun: "nounInput",
-  pluralNoun: "pluralNounInput",
-  adjective: "adjectiveInput",
-  verb: "verbInput",
-  animal: "animalInput",
-  food: "foodInput",
-  number: "numberInput",
-  emotion: "emotionInput",
-};
-
+const nounInput = document.getElementById("nounInput");
+const pluralNounInput = document.getElementById("pluralNounInput");
+const adjectiveInput = document.getElementById("adjectiveInput");
+const verbInput = document.getElementById("verbInput");
+const animalInput = document.getElementById("animalInput");
+const foodInput = document.getElementById("foodInput");
+const numberInput = document.getElementById("numberInput");
+const emotionInput = document.getElementById("emotionInput");
 const generateButton = document.getElementById("generateButton");
 const result = document.getElementById("result");
 
-const readWord = (id) => document.getElementById(id).value.trim();
+const readWord = (input) => input.value.trim();
 
 generateButton.addEventListener("click", async () => {
-  const words = {};
-  for (const [name, id] of Object.entries(fields)) {
-    words[name] = readWord(id);
-  }
+  const noun = readWord(nounInput);
+  const pluralNoun = readWord(pluralNounInput);
+  const adjective = readWord(adjectiveInput);
+  const verb = readWord(verbInput);
+  const animal = readWord(animalInput);
+  const food = readWord(foodInput);
+  const number = readWord(numberInput);
+  const emotion = readWord(emotionInput);
 
-  if (Object.values(words).some((word) => !word)) {
+  if (
+    !noun ||
+    !pluralNoun ||
+    !adjective ||
+    !verb ||
+    !animal ||
+    !food ||
+    !number ||
+    !emotion
+  ) {
     result.className = "alert alert-warning";
     result.textContent = "Please fill in all words";
     return;
   }
 
   result.className = "alert alert-success";
-  result.textContent = await createMadLib(words);
+  result.textContent = await createMadLib({
+    noun,
+    pluralNoun,
+    adjective,
+    verb,
+    animal,
+    food,
+    number,
+    emotion,
+  });
 });
