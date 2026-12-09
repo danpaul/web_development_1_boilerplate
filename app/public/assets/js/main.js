@@ -8,7 +8,7 @@ const result = document.getElementById("result");
 
 const readWord = (input) => input.value.trim();
 
-generateButton.addEventListener("click", () => {
+generateButton.addEventListener("click", async () => {
   const noun = readWord(nounInput);
   const adjective = readWord(adjectiveInput);
   const verb = readWord(verbInput);
