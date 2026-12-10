@@ -9,6 +9,7 @@ export async function createMadLib({
   number,
   emotion,
 }) {
+  // Fill the template with the words. Nothing is sent to the server.
   return (
     `This morning I took the train from Amsterdam Centraal to Haarlem. ` +
     `Of course NS announced a delay because of a ${noun} on the tracks. ` +

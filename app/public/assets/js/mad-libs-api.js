@@ -9,32 +9,10 @@ export async function createMadLib({
   number,
   emotion,
 }) {
-  let response;
-  let data;
-  try {
-    response = await fetch("/api/mad-libs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        noun,
-        pluralNoun,
-        adjective,
-        verb,
-        animal,
-        food,
-        number,
-        emotion,
-      }),
-    });
-    data = await response.json();
-  } catch {
-    // Server unreachable, or the response is not JSON (e.g. the plain-text 405/500).
-    throw new Error("Something went wrong");
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || "Something went wrong");
-  }
-
-  return data.story;
+  // TODO: send the eight words to POST /api/mad-libs with fetch
+  //       (method, a Content-Type: application/json header, and a JSON.stringify body).
+  // TODO: read the response body with response.json().
+  // TODO: if the server can't be reached or the response isn't JSON, throw new Error("Something went wrong").
+  // TODO: if response.ok is false, throw an Error with the response's error message (or "Something went wrong").
+  // TODO: return the story from the response.
 }

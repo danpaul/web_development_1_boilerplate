@@ -15,8 +15,9 @@ PHP Docker boilerplate used for class learning and as the starting point for stu
 - `app/db/seeds/ArticlesSeeder.php`: truncates `articles` and inserts 20 sample articles
 - `app/vendor/`: generated and gitignored. The php container runs `composer install` on start if it is missing.
 - `app/public/index.php`: front controller and route definitions (`GET /` → `HomeController::index`, `POST /api/mad-libs` → `MadLibController::create`)
-- `app/public/assets/js/`: ES modules for the front-end demo (`main.js` entry, handles the form submit; `mad-libs-api.js` API client, `createMadLib` → `POST /api/mad-libs`; `mad-libs.js` original client-side version, unused, same export)
-- `app/src/Controllers/`: `HomeController`, `MadLibController`
+- `app/public/assets/js/`: ES modules for the front-end demo (`main.js` entry, handles the form submit, imports `mad-libs.js` and contains 4 intentional bugs for exercise 1; `mad-libs.js` client-side `createMadLib`, builds the story in the browser; `mad-libs-api.js` API client stub for exercise 2, `createMadLib` → `POST /api/mad-libs`, empty body with TODOs)
+- `app/src/Controllers/`: `HomeController`, `MadLibController` (the JSON handling in `create`, reading `php://input`, `json_decode` and the `json_encode` responses, is an exercise 2 stub with TODOs)
+- `specs/016-mad-libs-exercises/`: Mad Libs exercises and their solutions (`exercise-1.md`, `exercise-2.md`, MARP slides `exercise-1-slides.md`, `exercise-2-slides.md`)
 - `app/src/Services/`: `IMadLibService`, `MadLibService` (picks one of three train-ride stories at random)
 - `app/src/ViewModels/`: `HomeViewModel`
 - `app/src/Views/`: views per area (`home/`) and shared `partials/` (`header.php`, `footer.php`)
