@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON round trip</title>
+<meta name="claude:search" content="A step-by-step animated explainer of a client/server request and response: a browser's JavaScript sends JSON with fetch, a PHP script decodes it, computes a result and sends JSON back. Play or step through nine stages while a packet travels along the wire, the matching JavaScript or PHP line lights up, and an inspector shows what the data looks like at that moment. Deep blue teaching diagram with code panels, like an interactive lecture slide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday teaching, calm and exact
+   IDEA a lecture wall diagram: browser on one side, server on the other, a wire between
+   PICTURE the round trip itself, a JSON packet travelling, with the live code line beside it
+   COLOUR deep sea ground, sky for the client and requests, signal pink for the server and responses
+   TYPE Hanken Grotesk + JetBrains Mono for code
+   LAYOUT stage full width under the title, inspector + controls, then JS and PHP code side by side; phone stacks */
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071a2e;--panel:#0f2f50;--line:#24496f;--ink:#f4f8fc;--mute:#a9c1d9;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:300;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:62ch;font-size:17px}
+.lede b{color:var(--sky);font-weight:600}.lede i{color:var(--pink);font-style:normal;font-weight:600}
+</style>
+<header class="band" style="padding-bottom:18px">
+ <div class="wrap">
+  <h1>One order, there and back as JSON</h1>
+  <p class="lede"><b>JavaScript in the browser</b> sends an order to <i>a PHP script on the server</i>. Watch the data change shape: object, text, array, text, object.</p>
+ </div>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:0;align-items:stretch;background:var(--deep);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,28px)}
+.box{border-radius:14px;padding:16px;position:relative;transition:box-shadow .35s,transform .35s}
+.box.on{transform:translateY(-3px)}
+.browser{background:#eaf6ff;color:#0a2540;box-shadow:0 0 0 2px transparent}
+.browser.on{box-shadow:0 0 0 3px var(--sky)}
+.bar{display:flex;gap:6px;align-items:center;margin:-4px 0 12px}
+.bar span{width:10px;height:10px;border-radius:50%;background:#b8cde0}
+.bar em{flex:1;margin-left:8px;background:#fff;border-radius:6px;padding:2px 8px;font:13px "JetBrains Mono",monospace;font-style:normal;color:#45627f;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cup{width:44px;height:44px;flex:none}
+.shop strong{font-size:18px}
+.order{margin-left:auto;background:#0a2540;color:#fff;border-radius:8px;padding:6px 14px;font-weight:600;font-size:15px;transition:background .3s}
+.order.hit{background:var(--pink)}
+.result{margin-top:14px;min-height:44px;border-radius:8px;border:1.5px dashed #9fb8cf;display:flex;align-items:center;padding:8px 12px;font-weight:600;font-size:15px;color:#45627f;transition:all .35s}
+.result.done{border:1.5px solid #0a2540;background:#fff;color:#0a2540}
+.server{background:#2a0f22;border:1.5px solid #5a2346;color:#ffe4ec}
+.server.on{box-shadow:0 0 0 3px var(--pink)}
+.rack{display:grid;gap:6px;margin-bottom:12px}
+.rack div{height:16px;border-radius:4px;background:#4a1d3b;display:flex;align-items:center;gap:5px;padding:0 8px}
+.rack i{width:6px;height:6px;border-radius:50%;background:#7a3a62}
+.server.on .rack i:first-child{background:var(--pink);animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.file{font:600 15px "JetBrains Mono",monospace;color:#fff}
+.sstat{font-size:14px;color:#f3b6c9;margin-top:4px;min-height:44px}
+.who{position:absolute;top:-11px;left:14px;font-size:13px;font-weight:700;padding:1px 9px;border-radius:20px}
+.browser .who{background:var(--sky);color:#0a2540}.server .who{background:var(--pink);color:#2a0f22}
+.wire{position:relative;margin:0 6px}
+.track{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 16px);border-radius:2px}
+.arrow{position:absolute;left:8px;right:8px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
+.arrow.up{top:calc(50% - 34px)}.arrow.dn{top:calc(50% + 14px)}
+.arrow b{font-weight:600}.arrow.up b{color:var(--sky)}.arrow.dn b{color:var(--pink)}
+.pkt{--p:0;position:absolute;top:50%;left:calc(var(--p)*(100% - 168px));width:168px;transform:translateY(-50%) scale(.6);opacity:0;transition:left 1.4s cubic-bezier(.6,0,.3,1),opacity .3s,transform .3s;background:var(--sky);color:#0a2540;border-radius:10px;padding:7px 9px;font:600 12px/1.35 "JetBrains Mono",monospace;box-shadow:0 6px 0 rgba(0,0,0,.25);overflow-wrap:anywhere;z-index:2}
+.pkt.show{opacity:1;transform:translateY(-50%) scale(1)}
+.pkt.res{background:var(--pink);color:#2a0f22}
+.pkt small{display:block;font:700 11px "Hanken Grotesk",sans-serif;opacity:.75;margin-bottom:2px}
+@media(max-width:700px){
+ .stage{grid-template-columns:minmax(0,1fr);gap:0}
+ .wire{height:170px;margin:6px 0}
+ .track{left:50%;right:auto;top:0;bottom:0;width:4px;height:auto;margin:0 0 0 -2px;background:repeating-linear-gradient(180deg,var(--line) 0 10px,transparent 10px 16px)}
+ .arrow{left:auto;right:auto;top:8px!important;bottom:8px;flex-direction:column;width:auto}
+ .arrow.up{left:8px}.arrow.dn{right:8px;text-align:right;flex-direction:column-reverse}
+ .pkt{left:50%;top:calc(var(--p)*(100% - 74px));transform:translateX(-50%) scale(.6);transition:top 1.4s cubic-bezier(.6,0,.3,1),opacity .3s,transform .3s;width:min(190px,60%)}
+ .pkt.show{transform:translateX(-50%) scale(1)}
+}
+</style>
+<section class="band" style="padding-top:8px;padding-bottom:14px">
+ <div class="wrap">
+  <div class="stage" id="stage">
+   <div class="box browser" id="bBox">
+    <span class="who">Client · JavaScript</span>
+    <div class="bar"><span></span><span></span><span></span><em>shop.example/index.html</em></div>
+    <div class="shop">
+     <svg class="cup" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 16h22v12a10 10 0 0 1-10 10h-2A10 10 0 0 1 8 28z" fill="#0a2540"/><path d="M30 19h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#0a2540" stroke-width="3"/><path d="M8 16h22v4H8z" fill="#8fd3ff"/><path d="M15 6c-2 3 2 4 0 7M21 5c-2 3 2 4 0 7" stroke="#7aa3c4" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+     <div><strong>Coffee</strong><br><span style="font-size:14px;color:#45627f">Quantity: 2</span></div>
+     <span class="order" id="orderBtn">Order</span>
+    </div>
+    <div class="result" id="result">Waiting for the server…</div>
+   </div>
+   <div class="wire" aria-hidden="true">
+    <div class="track"></div>
+    <div class="arrow up"><b>Request →</b><span>POST</span></div>
+    <div class="arrow dn"><span>200 OK</span><b>← Response</b></div>
+    <div class="pkt" id="pkt"><small id="pktL">Request body</small><span id="pktT"></span></div>
+   </div>
+   <div class="box server" id="sBox">
+    <span class="who">Server · PHP</span>
+    <div class="rack"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div>
+    <div class="file">order.php</div>
+    <div class="sstat" id="sstat">Idle, waiting for a request.</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.now{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.step h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:4px 0 8px;font-weight:600}
+.step p{margin:0;color:var(--mute);max-width:60ch}
+.count{font-size:14px;color:var(--mute)}
+.count b{color:var(--ink)}
+.dots{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.dots button{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--mute);font-size:12px;cursor:pointer;padding:0}
+.dots button.js.on{background:var(--sky);border-color:var(--sky);color:#0a2540}
+.dots button.php.on{background:var(--pink);border-color:var(--pink);color:#2a0f22}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ctrl button{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+.ctrl button:hover{border-color:var(--sky)}
+.ctrl button:focus-visible,.dots button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.ctrl #play{background:var(--sky);color:#0a2540;border-color:var(--sky);min-width:96px}
+.insp{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.insp .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:8px}
+.insp .hd b{color:var(--ink)}
+.tag{font:600 12px "JetBrains Mono",monospace;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.tag.js{background:var(--sky);color:#0a2540}.tag.php{background:var(--pink);color:#2a0f22}.tag.http{background:#e6f5c8;color:#1d3a10}
+.insp pre{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8f2fb}
+@media(max-width:760px){.now{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:14px;padding-bottom:14px">
+ <div class="wrap now">
+  <div class="step">
+   <div class="count">Step <b id="sn">1</b> of <b id="st">9</b> · <span id="side"></span></div>
+   <h2 id="sh"></h2>
+   <p id="sp"></p>
+   <div class="dots" id="dots"></div>
+   <div class="ctrl">
+    <button id="prev" aria-label="Previous step">← Back</button>
+    <button id="play">Play</button>
+    <button id="next" aria-label="Next step">Next →</button>
+    <button id="reset">Restart</button>
+   </div>
+  </div>
+  <div class="insp" aria-live="polite">
+   <div class="hd"><span>The data right now: <b id="iv"></b></span><span class="tag" id="it"></span></div>
+   <pre id="ip"></pre>
+  </div>
+ </div>
+</section>
+
+<style>
+.codes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.code{background:var(--deep);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.code .ch{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.code .ch b{color:var(--ink);font-family:"JetBrains Mono",monospace;font-weight:600}
+.code .ch button{min-height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;font-size:13px}
+.lines{overflow-x:auto;padding:8px 0}
+.ln{display:grid;grid-template-columns:2.6em max-content;font:14px/1.75 "JetBrains Mono",monospace;padding-right:14px;transition:background .3s;border-left:3px solid transparent}
+.ln s{text-decoration:none;color:#5f7f9f;text-align:right;padding-right:12px;user-select:none}
+.ln code{white-space:pre;color:#cfe0f0}
+#jsC .ln.hl{background:rgba(143,211,255,.14);border-left-color:var(--sky)}
+#phpC .ln.hl{background:rgba(255,92,138,.14);border-left-color:var(--pink)}
+.ln.hl code{color:#fff}
+.k{color:#c9a7ff}.s{color:#b7f0a5}.n{color:#ffcf8a}.v{color:#ff9cbc}.c{color:#7a97b4}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+@media(max-width:860px){.codes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:14px">
+ <div class="wrap">
+  <div class="codes">
+   <div class="code" id="jsC"><div class="ch"><span><b>app.js</b> · runs in the browser</span><button data-copy="js">Copy</button></div><div class="lines" id="jsL"></div></div>
+   <div class="code" id="phpC"><div class="ch"><span><b>order.php</b> · runs on the server</span><button data-copy="php">Copy</button></div><div class="lines" id="phpL"></div></div>
+  </div>
+  <p class="note">The JavaScript runs inside an <code>async</code> function, such as a click handler on the Order button. Prices are example values.</p>
+ </div>
+</section>
+
+<script>
+{
+const JS=[
+'const order = { item: "coffee", qty: 2 };',
+'const body = JSON.stringify(order);',
+'const res = await fetch("/order.php", {',
+'  method: "POST",',
+'  headers: { "Content-Type": "application/json" },',
+'  body',
+'});',
+'const data = await res.json();',
+'result.textContent = data.message;'];
+const PHP=[
+'<?php',
+'$raw = file_get_contents("php://input");',
+'$order = json_decode($raw, true);',
+'$prices = ["coffee" => 2.50, "tea" => 2.00];',
+'$total = $prices[$order["item"]] * $order["qty"];',
+'header("Content-Type: application/json");',
+'echo json_encode([',
+'  "ok" => true,',
+'  "total" => $total,',
+'  "message" => sprintf("%d x %s = %.2f",',
+'      $order["qty"], $order["item"], $total),',
+']);'];
+const REQ='{"item":"coffee","qty":2}';
+const RES='{"ok":true,"total":5.0,"message":"2 x coffee = 5.00"}';
+const S=[
+{side:'js',lines:[1],h:'The browser holds a JavaScript object',p:'When the Order button is clicked, the page builds a plain object. It lives only in this browser’s memory: the server can’t see it.',iv:'order',it:['js','object'],ip:'{ item: "coffee", qty: 2 }',pkt:null},
+{side:'js',lines:[2],h:'JSON.stringify turns it into text',p:'HTTP can only carry text (bytes), so the object is serialised into a JSON string. Note the double quotes around every key now.',iv:'body',it:['js','string'],ip:"'"+REQ+"'",pkt:null},
+{side:'js',lines:[3,4,5,6,7],h:'fetch sends an HTTP POST request',p:'The string travels as the request body. The Content-Type header tells the server “this body is JSON”.',iv:'the HTTP request',it:['http','on the wire'],ip:'POST /order.php HTTP/1.1\nHost: shop.example\nContent-Type: application/json\n\n'+REQ,pkt:{dir:'req',p:1}},
+{side:'php',lines:[2],h:'PHP reads the raw request body',p:'For a JSON body, $_POST stays empty: PHP only fills it for form data. php://input gives the body exactly as it arrived, still a string.',iv:'$raw',it:['php','string'],ip:"'"+REQ+"'",pkt:{dir:'req',p:1,hide:true}},
+{side:'php',lines:[3],h:'json_decode turns text into a PHP array',p:'Passing true asks for an associative array instead of an object. Now PHP can read $order["item"] and $order["qty"].',iv:'$order',it:['php','array'],ip:'Array\n(\n    [item] => coffee\n    [qty] => 2\n)',pkt:null},
+{side:'php',lines:[4,5],h:'The server does its work',p:'This is the part only the server should do: look up the real price and calculate. Never trust a price sent by the browser.',iv:'$total',it:['php','float'],ip:'5.0   // 2.50 × 2',pkt:null},
+{side:'php',lines:[6,7,8,9,10,11,12],h:'json_encode sends text back',p:'PHP builds a response array, encodes it as a JSON string and echoes it. The header tells the browser the body is JSON.',iv:'the HTTP response',it:['http','on the wire'],ip:'HTTP/1.1 200 OK\nContent-Type: application/json\n\n'+RES,pkt:{dir:'res',p:0}},
+{side:'js',lines:[8],h:'res.json() turns text back into an object',p:'fetch resolved when the response arrived. res.json() reads the body and parses it, much like JSON.parse. It returns a promise, so we await it.',iv:'data',it:['js','object'],ip:'{\n  ok: true,\n  total: 5,\n  message: "2 x coffee = 5.00"\n}',pkt:{dir:'res',p:0,hide:true}},
+{side:'js',lines:[9],h:'The page shows the result',p:'JavaScript puts the server’s message into the page. One click, two conversions in each direction, one round trip.',iv:'what the user sees',it:['js','DOM text'],ip:'2 x coffee = 5.00',pkt:null}];
+const $=id=>document.getElementById(id);
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hlJS=t=>esc(t).replace(/("[^"]*")/g,'<span class="s">$1</span>').replace(/\b(const|await)\b/g,'<span class="k">$1</span>').replace(/\b(\d+)\b/g,'<span class="n">$1</span>');
+const hlPHP=t=>esc(t).replace(/("[^"]*")/g,'<span class="s">$1</span>').replace(/(\$\w+)/g,'<span class="v">$1</span>').replace(/\b(echo|true)\b/g,'<span class="k">$1</span>').replace(/(\d+\.\d+)/g,'<span class="n">$1</span>').replace(/(&lt;\?php)/,'<span class="c">$1</span>');
+const rows=(a,f)=>a.map((t,i)=>`<div class="ln" data-n="${i+1}"><s>${i+1}</s><code>${f(t)||' '}</code></div>`).join('');
+$('jsL').innerHTML=rows(JS,hlJS);$('phpL').innerHTML=rows(PHP,hlPHP);
+$('st').textContent=S.length;
+$('dots').innerHTML=S.map((s,i)=>`<button class="${s.side}" data-i="${i}" aria-label="Go to step ${i+1}">${i+1}</button>`).join('');
+let cur=0,timer=null;
+const pkt=$('pkt');
+function show(i){
+ cur=Math.max(0,Math.min(S.length-1,i));
+ const s=S[cur];
+ $('sn').textContent=cur+1;
+ $('side').textContent=s.side==='js'?'in the browser':'on the server';
+ $('side').style.color=s.side==='js'?'var(--sky)':'var(--pink)';
+ $('sh').textContent=s.h;$('sp').textContent=s.p;
+ $('iv').textContent=s.iv;
+ const t=$('it');t.className='tag '+s.it[0];t.textContent=s.it[1];
+ $('ip').textContent=s.ip;
+ document.querySelectorAll('#dots button').forEach((b,k)=>b.classList.toggle('on',k===cur));
+ document.querySelectorAll('.ln').forEach(l=>l.classList.remove('hl'));
+ const box=s.side==='js'?'jsL':'phpL';
+ s.lines.forEach(n=>{const l=document.querySelector(`#${box} .ln[data-n="${n}"]`);if(l)l.classList.add('hl')});
+ $('bBox').classList.toggle('on',s.side==='js');$('sBox').classList.toggle('on',s.side==='php');
+ $('orderBtn').classList.toggle('hit',cur<=2);
+ const r=$('result');const done=cur===S.length-1;r.classList.toggle('done',done);r.textContent=done?'2 x coffee = 5.00':(cur>=2?'Waiting for the server…':'Not ordered yet');
+ const st=['Idle, waiting for a request.','Idle, waiting for a request.','Request arriving…','Reading the body','Decoding JSON','Calculating: 2.50 × 2 = 5.00','Sending JSON back','Done. Response sent.','Done. Response sent.'];
+ $('sstat').textContent=st[cur];
+ movePkt(s.pkt);
+}
+function movePkt(k){
+ if(!k){pkt.classList.remove('show');return}
+ const res=k.dir==='res';
+ pkt.classList.toggle('res',res);
+ $('pktL').textContent=res?'Response body':'Request body';
+ $('pktT').textContent=res?RES:REQ;
+ if(k.hide){pkt.style.setProperty('--p',k.p);pkt.classList.remove('show');return}
+ pkt.style.transition='none';pkt.style.setProperty('--p',res?1:0);void pkt.offsetWidth;pkt.style.transition='';
+ pkt.classList.add('show');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>pkt.style.setProperty('--p',k.p)));
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function play(){
+ if(timer){stop();return}
+ if(cur===S.length-1)show(0);
+ $('play').textContent='Pause';
+ timer=setInterval(()=>{if(cur>=S.length-1){stop();return}show(cur+1)},3600);
+}
+$('play').addEventListener('click',play);
+$('next').addEventListener('click',()=>{stop();show(cur+1)});
+$('prev').addEventListener('click',()=>{stop();show(cur-1)});
+$('reset').addEventListener('click',()=>{stop();show(0)});
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();show(+b.dataset.i)}});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();show(cur+1)}else if(e.key==='ArrowLeft'){stop();show(cur-1)}else if(e.key===' '&&e.target===document.body){e.preventDefault();play()}});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ const txt=(b.dataset.copy==='js'?JS:PHP).join('\n');
+ try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
+ setTimeout(()=>b.textContent='Copy',1600);
+}));
+show(0);
+}
+</script>
+</body>
+</html>
